@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sayfa</title>
+<meta name="description" content="">
+<meta name="theme-color" content="#08080c">
+<link rel="icon" href="https://avatars.githubusercontent.com/u/109869095?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ---------- Sayfa düzeni ---------- */
+.page-top{
+  position:relative; z-index:1;
+  max-width:760px; margin:0 auto;
+  padding:26px 22px 0;
+}
+.back{
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:14px; font-weight:600; color:var(--text-soft);
+  padding:9px 16px; border-radius:999px;
+  background:var(--surface); border:1px solid var(--border);
+  transition:.24s var(--ease);
+}
+.back:hover{ background:var(--surface-2); border-color:var(--border-hi); color:var(--text); transform:translateX(-3px); }
+.back svg{ width:15px; height:15px; }
+
+.article{
+  position:relative; z-index:1;
+  max-width:760px; margin:0 auto;
+  padding:34px 22px 30px;
+}
+.article-badge{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:7px 14px; border-radius:999px;
+  background:var(--surface); border:1px solid var(--border);
+  font-size:13px; font-weight:650; color:var(--text-soft);
+  margin-bottom:18px;
+}
+.article-badge::before{
+  content:""; width:7px; height:7px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 0 9px var(--accent);
+}
+.article h1{
+  margin:0 0 10px;
+  font-size:clamp(28px,5.5vw,42px);
+  font-weight:800; letter-spacing:-.03em; line-height:1.18;
+  background:linear-gradient(120deg,#fff 15%, color-mix(in srgb,var(--accent) 75%,#fff) 55%, color-mix(in srgb,var(--accent2) 75%,#fff) 90%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+}
+.article .lead{
+  margin:0 0 30px; font-size:17px; color:var(--text-soft); line-height:1.65;
+}
+.article-line{
+  height:1px; margin:0 0 30px;
+  background:linear-gradient(90deg, color-mix(in srgb,var(--accent) 55%,transparent), var(--border) 45%, transparent);
+}
+
+/* ---------- İçerik ---------- */
+.content{ font-size:16.5px; line-height:1.78; color:#d7d7e4; }
+.content > *:first-child{ margin-top:0; }
+.content p{ margin:0 0 20px; }
+.content h2{
+  margin:38px 0 14px; font-size:24px; font-weight:750;
+  letter-spacing:-.02em; color:var(--text);
+}
+.content h3{ margin:30px 0 12px; font-size:19px; font-weight:700; color:var(--text); }
+.content h4{ margin:24px 0 10px; font-size:16.5px; font-weight:700; color:var(--text); }
+.content a{ color:color-mix(in srgb,var(--accent2) 85%,#fff); text-decoration:underline; text-underline-offset:3px; }
+.content a:hover{ color:var(--accent2); }
+.content strong{ color:#fff; font-weight:700; }
+.content ul,.content ol{ margin:0 0 20px; padding-left:24px; }
+.content li{ margin-bottom:9px; }
+.content li::marker{ color:var(--accent2); }
+.content blockquote{
+  margin:24px 0; padding:16px 20px;
+  background:var(--surface); border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;
+  color:var(--text-soft); font-style:italic;
+}
+.content img{
+  max-width:100%; border-radius:16px; margin:22px 0;
+  border:1px solid var(--border);
+}
+.content hr{ border:0; height:1px; background:var(--border); margin:32px 0; }
+.content code{
+  font-family:ui-monospace,'Cascadia Code',Consolas,monospace;
+  font-size:.9em; background:rgba(0,0,0,.45);
+  padding:2px 7px; border-radius:6px; color:var(--accent2);
+}
+.content pre{
+  background:rgba(0,0,0,.45); border:1px solid var(--border);
+  border-radius:14px; padding:16px 18px; overflow-x:auto;
+  margin:22px 0;
+}
+.content pre code{ background:none; padding:0; color:#cfd7ff; }
+.content table{
+  width:100%; border-collapse:collapse; margin:22px 0;
+  font-size:15px;
+}
+.content th,.content td{
+  border:1px solid var(--border); padding:10px 13px; text-align:left;
+}
+.content th{ background:var(--surface); color:var(--text); font-weight:650; }
+
+/* ---------- Bulunamadı ---------- */
+.notfound{ text-align:center; padding:70px 22px; position:relative; z-index:1; }
+.notfound .nf-icon{ font-size:52px; margin-bottom:16px; }
+.notfound h1{ font-size:28px; font-weight:800; margin:0 0 10px; }
+.notfound p{ color:var(--text-soft); margin:0 0 26px; }
+
+/* ---------- Sayfa altı ---------- */
+.article-foot{
+  position:relative; z-index:1;
+  max-width:760px; margin:0 auto;
+  padding:10px 22px 60px;
+}
+.foot-card{
+  display:flex; align-items:center; gap:14px;
+  padding:18px 20px; border-radius:var(--radius);
+  background:var(--surface); border:1px solid var(--border);
+}
+.foot-card img{ width:44px; height:44px; border-radius:50%; object-fit:cover; }
+.foot-card .fc-name{ font-weight:700; font-size:15px; }
+.foot-card .fc-sub{ font-size:13px; color:var(--text-dim); }
+.foot-card .btn{ margin-left:auto; }
+</style>
+</head>
+<body>
+
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<nav class="page-top">
+  <a class="back" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Ana Sayfa
+  </a>
+</nav>
+
+<article class="article" id="article" hidden>
+  <span class="article-badge" id="badge"></span>
+  <h1 id="pageTitle"></h1>
+  <p class="lead" id="pageDesc" hidden></p>
+  <div class="article-line"></div>
+  <div class="content" id="pageBody"></div>
+</article>
+
+<div class="notfound" id="notfound" hidden>
+  <div class="nf-icon">🔍</div>
+  <h1>Sayfa bulunamadı</h1>
+  <p>Aradığın sayfa kaldırılmış veya adresi değişmiş olabilir.</p>
+  <a class="btn btn-primary" href="index.html">Ana Sayfaya Dön</a>
+</div>
+
+<div class="article-foot" id="foot" hidden>
+  <div class="foot-card">
+    <img id="footAvatar" alt="">
+    <div>
+      <div class="fc-name" id="footName"></div>
+      <div class="fc-sub">Kişisel site</div>
+    </div>
+    <a class="btn btn-ghost" href="index.html">Tüm bağlantılar</a>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="content.js"></script>
+<script>
+(function(){
+"use strict";
+
+var D = window.SITE || {};
+var PAGES = D.pages || [];
+
+function $(s){ return document.querySelector(s); }
+function esc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---------- Basit biçimlendirici (markdown benzeri) ---------- */
+function inline(s){
+  s = esc(s);
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1">');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  return s;
+}
+
+function renderBody(src){
+  src = String(src||"").replace(/\r\n?/g,"\n");
+  var blocks = src.split(/\n{2,}/);
+  var out = [];
+
+  blocks.forEach(function(block){
+    var b = block.replace(/^\s+|\s+$/g,"");
+    if(!b) return;
+
+    var lines = b.split("\n");
+
+    /* Başlık */
+    var hm = b.match(/^(#{1,4})\s+(.*)$/);
+    if(hm){
+      var lv = hm[1].length;
+      out.push("<h"+(lv+1)+">"+inline(hm[2])+"</h"+(lv+1)+">");
+      return;
+    }
+
+    /* Yatay çizgi */
+    if(/^(---|\*\*\*|___)\s*$/.test(b)){ out.push("<hr>"); return; }
+
+    /* Alıntı */
+    if(lines.every(function(l){ return /^>\s?/.test(l); })){
+      var qt = lines.map(function(l){ return l.replace(/^>\s?/,""); }).join(" ");
+      out.push("<blockquote>"+inline(qt)+"</blockquote>");
+      return;
+    }
+
+    /* Liste */
+    if(lines.some(function(l){ return /^([-*+]|\d+\.)\s+/.test(l); })){
+      var ordered = /^\d+\./.test(lines[0]);
+      var items = lines.map(function(l){ return l.replace(/^([-*+]|\d+\.)\s+/,""); });
+      var tag = ordered ? "ol" : "ul";
+      out.push("<"+tag+">"+items.map(function(i){ return "<li>"+inline(i)+"</li>"; }).join("")+"</"+tag+">");
+      return;
+    }
+
+    /* Kod bloğu */
+    if(/^```/.test(b)){
+      var code = b.replace(/^```[a-z]*\n?/,"").replace(/\n?```$/,"");
+      out.push("<pre><code>"+esc(code)+"</code></pre>");
+      return;
+    }
+
+    /* Paragraf */
+    out.push("<p>"+lines.map(inline).join("<br>")+"</p>");
+  });
+
+  return out.join("\n");
+}
+
+/* ---------- Slug bul ---------- */
+function findPage(){
+  /* Önizleme modunda panel slug'u zorlar */
+  if(window.__FORCE_SLUG){
+    var fs = String(window.__FORCE_SLUG).toLowerCase().replace(/[^a-z0-9\-]/g,"");
+    for(var j=0;j<PAGES.length;j++){
+      if((PAGES[j].slug||"").toLowerCase() === fs) return PAGES[j];
+    }
+  }
+
+  var slug = "";
+  try {
+    var m = location.search.match(/[?&]p=([^&]+)/);
+    if(m) slug = decodeURIComponent(m[1]);
+  } catch(e){}
+  if(!slug){
+    var h = location.hash.match(/^#p=(.+)$/);
+    if(h) slug = decodeURIComponent(h[1]);
+  }
+  slug = slug.toLowerCase().replace(/[^a-z0-9\-]/g,"");
+  if(!slug) return null;
+  for(var i=0;i<PAGES.length;i++){
+    if((PAGES[i].slug||"").toLowerCase() === slug) return PAGES[i];
+  }
+  return null;
+}
+
+/* ---------- Çiz ---------- */
+function draw(){
+  var p = findPage();
+
+  if(!p){
+    $("#notfound").hidden = false;
+    document.title = "Sayfa bulunamadı" + (D.profile && D.profile.name ? " — " + D.profile.name : "");
+    return;
+  }
+
+  var name = (D.profile && D.profile.name) || "";
+  document.title = (p.title || "Sayfa") + (name ? " — " + name : "");
+  var meta = document.querySelector('meta[name="description"]');
+  if(meta && p.desc) meta.setAttribute("content", p.desc);
+
+  $("#badge").textContent = p.badge || "Sayfa";
+  $("#pageTitle").textContent = p.title || "";
+
+  if(p.desc && p.desc.trim()){
+    $("#pageDesc").textContent = p.desc;
+    $("#pageDesc").hidden = false;
+  }
+
+  $("#pageBody").innerHTML = renderBody(p.body || "");
+
+  $("#article").hidden = false;
+  $("#foot").hidden = false;
+
+  var av = $("#footAvatar");
+  av.src = (D.profile && D.profile.avatar) || "";
+  av.alt = name;
+  $("#footName").textContent = name;
+}
+
+draw();
+})();
+</script>
+</body>
+</html>
