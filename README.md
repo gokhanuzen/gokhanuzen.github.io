@@ -10,10 +10,12 @@ GitHub Pages üzerinde ücretsiz yayınlanır.
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html` | Sitenin ana sayfası |
+| `page.html` | Oluşturduğun sayfaların görüntüleyicisi |
 | `style.css` | Tasarım (renkler, düzen) |
 | `app.js` | Sitenin çalışma mantığı |
-| `content.js` | **TÜM BİLGİLERİN BURADA** — isim, linkler, renkler |
-| `editor.html` | **Görsel düzenleyici** — kod bilmeden değişiklik yap |
+| `content.js` | **TÜM BİLGİLERİN BURADA** — isim, linkler, sayfalar, renkler |
+| `admin.html` | **Yönetim Paneli** — kod bilmeden tüm düzenlemeler |
+| `editor.html` | Eski adres → otomatik olarak paneli açar |
 | `README.md` | Bu dosya |
 
 ---
@@ -32,8 +34,8 @@ GitHub Pages üzerinde ücretsiz yayınlanır.
 Depo sayfasında:
 
 1. **Add file → Upload files** tıkla
-2. Bu klasördeki 6 dosyayı sürükle bırak:
-   `index.html`, `style.css`, `app.js`, `content.js`, `editor.html`, `README.md`
+2. Bu klasördeki dosyaları sürükle bırak:
+   `index.html`, `page.html`, `style.css`, `app.js`, `content.js`, `admin.html`, `editor.html`, `README.md`
 3. **Commit changes** de
 
 ### 3. GitHub Pages'i aç
@@ -47,9 +49,7 @@ Depo sayfasında:
 
 ---
 
-## ✏️ Siteyi Düzenleme
-
-### Yol 1 — Görsel Düzenleyici (önerilen)
+## 🎛 Yönetim Paneli
 
 Sitenin sağ alt köşesindeki ✏️ düğmesine bas
 veya adresine `?edit` ekle:
@@ -58,17 +58,51 @@ veya adresine `?edit` ekle:
 https://gokhanuzen.github.io/?edit
 ```
 
-Karşına çıkan panelden:
+Doğrudan panel adresi: `https://gokhanuzen.github.io/admin.html`
 
-- **Profil** — isim, ünvan, tanıtım, fotoğraf, rozetler
-- **Bağlantılar** — link ekle/sil/sürükle bırak ile sırala
-- **Bölümler** — grup adlarını düzenle
-- **Görünüm** — renkleri değiştir
-- **İçerik** — YouTube ve blog ayarları
+### Sekmeler
+
+| Sekme | Ne yaparsın |
+|---|---|
+| 👤 **Profil** | İsim, ünvan, tanıtım, fotoğraf, rozetler |
+| 🔗 **Bağlantılar** | Link ekle/sil/sırala, ikon ve renk seç |
+| 📄 **Sayfalar** | **Yeni sayfa oluştur ve düzenle** |
+| 🗂 **Bölümler** | Grup adlarını düzenle |
+| 🎨 **Görünüm** | Renkler, alt bilgi |
+| 📝 **İçerik** | YouTube ve blog ayarları |
 
 Sağdaki **Canlı Önizleme** her değişikliği anında gösterir.
+**🌐 Ana Sayfa** ve **📄 Sayfa** düğmeleriyle önizlemeyi değiştirebilirsin.
 
-**Kaydetmek için iki yol var:**
+---
+
+## 📄 Sayfa Ekleme (3 adım)
+
+1. Panele gir → **📄 Sayfalar** sekmesi → **+ Yeni Sayfa Oluştur**
+2. Başlığı yaz (adres otomatik oluşur), içeriğini yaz, sağdan önizle
+3. **✓ Sayfayı Bitir** de, sonra en alttaki **💾 Kaydet**
+
+**İçerik yazarken kullanabileceğin ipuçları:**
+
+```
+# Bölüm Başlığı        → büyük başlık
+## Alt Başlık          → küçük başlık
+**kalın**              → kalın metin
+- madde                → liste satırı
+> alıntı               → alıntı kutusu
+[metin](bağlantı)      → tıklanabilir bağlantı
+![açıklama](görsel)    → görsel ekle
+```
+
+Paneldeki **Başlık, Kalın, Liste** düğmeleri bunu senin yerine yazar.
+
+> Oluşturduğun sayfa ana sayfada kart olarak görünür ve
+> `site adresi/page.html?p=adres` ile açılır.
+> Kartı gizlemek istersen "Ana sayfada kart olarak göster" işaretini kaldır.
+
+---
+
+## 💾 Kaydetme — iki yol
 
 | Yol | Nasıl |
 |---|---|
@@ -77,42 +111,25 @@ Sağdaki **Canlı Önizleme** her değişikliği anında gösterir.
 
 > **Token oluşturma:** [github.com/settings/tokens/new](https://github.com/settings/tokens/new)
 > → **repo** izni işaretleyip **Generate token** de.
-> Token yalnızca senin tarayıcında saklanır.
+> Token yalnızca senin tarayıcında saklanır. İşin bitince silebilirsin.
 
-### Yol 2 — Doğrudan dosya
-
-`content.js` dosyasını herhangi bir metin editörüyle aç,
-değişiklikleri yap, kaydet, GitHub'a yükle.
-
----
-
-## ➕ Yeni sosyal medya / mağaza ekleme
-
-1. Düzenleyiciyi aç → **Bağlantılar** sekmesi
-2. **+ Yeni Bağlantı Ekle** de
-3. İsim, link, bölüm, ikon ve rengi seç
-4. Kaydet
-
-**Kullanılabilir ikonlar:**
-instagram, x, tiktok, facebook, linkedin, discord, youtube, github,
-blogger, redbubble, fiverr, patreon, telegram, whatsapp, pinterest,
-spotify, medium, substack, reddit, twitch, behance, dribbble, etsy,
-shopify, wordpress, threads, bluesky, snapchat, amazon, mail, globe, store, link
+Kaydettikten sonra site 1-2 dakika içinde güncellenir.
 
 ---
 
 ## 🔧 Sık yapılan değişiklikler
 
-**Ünvan eklemek:** Düzenleyici → Profil → Ünvan alanına yaz
+**Ünvan eklemek:** Panel → Profil → Ünvan alanına yaz
 
-**Renk değiştirmek:** Düzenleyici → Görünüm → Renk seçici
+**Renk değiştirmek:** Panel → Görünüm → Renk seçici
 
 **Rozet eklemek** (örn. "10K+ Takipçi"):
-Düzenleyici → Profil → **+ Rozet Ekle**
+Panel → Profil → **+ Rozet Ekle**
 
-**YouTube bölümünü kapatmak:** Düzenleyici → İçerik → işareti kaldır
+**Yeni sosyal medya / mağaza ekleme:**
+Panel → Bağlantılar → **+ Yeni Bağlantı Ekle**
 
-**Blog bölümünü kapatmak:** Düzenleyici → İçerik → işareti kaldır
+**YouTube / blog bölümünü kapatmak:** Panel → İçerik → işareti kaldır
 
 ---
 
@@ -126,8 +143,12 @@ Düzenleyici → Profil → **+ Rozet Ekle**
 → GitHub Pages 1-2 dakikada güncellenir
 → Tarayıcıda `Ctrl + F5` ile sayfayı yenile
 
+**Sayfa "bulunamadı" gösteriyor?**
+→ Önce panelde **💾 Kaydet** ettiğinden emin ol
+→ Sayfa adresinin panelde yazan `page.html?p=…` ile aynı olduğundan emin ol
+
 **Blog yazıları yüklenmiyor?**
 → `content.js` içindeki `feed` adresinin doğru olduğundan emin ol
 
-**Editör açılmıyor?**
-→ `editor.html` dosyasının depoda olduğundan emin ol
+**Panel açılmıyor?**
+→ `admin.html` dosyasının depoda olduğundan emin ol
