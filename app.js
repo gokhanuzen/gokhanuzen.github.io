@@ -117,11 +117,20 @@
     var main = $("#main");
     var groups = D.groups || [];
     var links = D.links || [];
+    var pages = D.pages || [];
     var html = "";
 
     groups.forEach(function (g) {
       var items = links.filter(function (l) { return l.group === g.id && l.url && l.label; });
-      if (!items.length) return;
+
+      /* Bu bölüme ait sayfa kartları */
+      var pageItems = pages.filter(function (p) {
+        if (!p || !p.slug || !p.title) return false;
+        if (p.showHome === false) return false;
+        return p.group === g.id || (!p.group && g.id === groups[0].id);
+      });
+
+      if (!items.length && !pageItems.length) return;
 
       html += '<section class="group reveal">';
       html += '<div class="group-head">' +
@@ -139,6 +148,20 @@
                   '<span class="card-body">' +
                     '<span class="card-label">' + esc(l.label) + "</span>" +
                     (l.note ? '<span class="card-note">' + esc(l.note) + "</span>" : "") +
+                  "</span>" +
+                  '<span class="card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>' +
+                "</a>";
+      });
+
+      /* Sayfa kartları — aynı sekmede açılır */
+      pageItems.forEach(function (p) {
+        var color = p.color || "var(--accent2)";
+        html += '<a class="card" href="page.html?p=' + encodeURIComponent(p.slug) + '" ' +
+                'style="--brand:' + esc(color) + '">' +
+                  '<span class="card-icon">' + iconSvg(p.icon || "file") + "</span>" +
+                  '<span class="card-body">' +
+                    '<span class="card-label">' + esc(p.title) + "</span>" +
+                    (p.desc ? '<span class="card-note">' + esc(p.desc) + "</span>" : "") +
                   "</span>" +
                   '<span class="card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>' +
                 "</a>";
@@ -281,12 +304,12 @@
       var tag = (ev.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       localStorage.setItem("gu_owner", "1");
-      location.href = "editor.html";
+      location.href = "admin.html";
     });
 
     fab.addEventListener("click", function () {
       localStorage.setItem("gu_owner", "1");
-      location.href = "editor.html";
+      location.href = "admin.html";
     });
   }
 
