@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yönetim Paneli — Gökhan ÜZEN</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#7c5cff; --accent2:#22d3ee;
+  --bg:#08080c; --bg2:#0d0d13;
+  --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.09); --border-hi:rgba(255,255,255,.2);
+  --text:#ececf3; --soft:#a3a3b8; --dim:#6e6e85;
+  --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+  --r:16px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent2)}
+h1,h2,h3{letter-spacing:-.02em}
+
+.glow{position:fixed;inset:-25% -10% auto -10%;height:60vh;pointer-events:none;z-index:0;
+  background:radial-gradient(45% 55% at 25% 10%,rgba(124,92,255,.3),transparent 70%),
+             radial-gradient(40% 50% at 80% 5%,rgba(34,211,238,.22),transparent 70%);
+  filter:blur(15px)}
+
+/* ---------- Üst bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:14px 22px;
+  background:rgba(8,8,12,.86); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 10px var(--accent)}
+.topbar .spacer{flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:999px;border:1px solid transparent;
+  font-family:inherit;font-size:14px;font-weight:650;cursor:pointer;
+  transition:.24s cubic-bezier(.22,.61,.36,1);
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0b12;box-shadow:0 8px 24px rgba(124,92,255,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(124,92,255,.5)}
+.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface2);border-color:var(--border-hi)}
+.btn-ok{background:linear-gradient(135deg,#22c55e,#16a34a);color:#04140a}
+.btn-ok:hover{transform:translateY(-2px)}
+.btn-sm{padding:7px 13px;font-size:13px}
+.btn-danger{background:rgba(239,68,68,.12);color:#fca5a5;border-color:rgba(239,68,68,.3)}
+.btn-danger:hover{background:rgba(239,68,68,.22)}
+
+/* ---------- Yerleşim ---------- */
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 22px 70px}
+.layout{display:grid;grid-template-columns:1fr 400px;gap:24px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+
+/* ---------- Sekmeler ---------- */
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px;
+  padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;width:fit-content}
+.tab{
+  padding:9px 17px;border-radius:999px;border:none;background:transparent;
+  color:var(--soft);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap
+}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0b12}
+.panel{display:none}
+.panel.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- Kart ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:22px;margin-bottom:18px;
+  backdrop-filter:blur(8px);
+}
+.card h2{margin:0 0 4px;font-size:16.5px;font-weight:700}
+.card .hint{margin:0 0 18px;font-size:13.5px;color:var(--dim)}
+
+/* ---------- Form ---------- */
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:650;color:var(--soft);margin-bottom:6px}
+label .opt{color:var(--dim);font-weight:500}
+input[type=text],input[type=url],input[type=email],textarea,select{
+  width:100%;padding:11px 13px;border-radius:11px;
+  background:rgba(0,0,0,.35);border:1px solid var(--border);
+  color:var(--text);font-family:inherit;font-size:14.5px;transition:.2s;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(124,92,255,.22);
+}
+textarea{resize:vertical;min-height:84px}
+select{cursor:pointer}
+select option{background:#14141c;color:var(--text)}
+input[type=color]{
+  width:100%;height:44px;padding:4px;border-radius:11px;
+  background:rgba(0,0,0,.35);border:1px solid var(--border);cursor:pointer
+}
+input[type=color]:focus{outline:none;border-color:var(--accent)}
+.help{font-size:12.5px;color:var(--dim);margin-top:5px}
+.check{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text)}
+.check input{width:auto;accent-color:var(--accent)}
+
+/* ---------- Satır (bağlantı / sayfa) ---------- */
+.item{
+  background:rgba(0,0,0,.28);border:1px solid var(--border);
+  border-radius:13px;padding:15px;margin-bottom:12px;
+  transition:.2s;
+}
+.item:hover{border-color:var(--border-hi)}
+.item-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.mini-icon{
+  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.06);border:1px solid var(--border)
+}
+.mini-icon svg{width:18px;height:18px;fill:currentColor}
+.iname{flex:1;font-weight:650;font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.isub{font-size:12px;color:var(--dim);font-weight:500}
+.icon-btn{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--border);
+  background:rgba(255,255,255,.05);color:var(--soft);cursor:pointer;
+  display:grid;place-items:center;font-size:14px;transition:.18s;flex:0 0 auto
+}
+.icon-btn:hover{background:rgba(255,255,255,.11);color:var(--text)}
+.icon-btn.del:hover{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#fca5a5}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}}
+.span2{grid-column:1/-1}
+
+/* ---------- Markdown araç çubuğu ---------- */
+.md-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.md-btn{
+  padding:6px 11px;border-radius:8px;border:1px solid var(--border);
+  background:rgba(255,255,255,.05);color:var(--soft);cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:650;transition:.15s
+}
+.md-btn:hover{background:rgba(255,255,255,.12);color:var(--text);border-color:var(--border-hi)}
+#pe-body{min-height:220px;font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:13.5px;line-height:1.65}
+
+/* ---------- Önizleme ---------- */
+.preview-col{position:sticky;top:88px}
+.preview-shell{
+  background:#000;border:1px solid var(--border);border-radius:20px;
+  overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.55)
+}
+.preview-bar{
+  display:flex;align-items:center;gap:7px;padding:11px 14px;
+  background:#101017;border-bottom:1px solid var(--border)
+}
+.preview-bar .tl{width:9px;height:9px;border-radius:50%;background:#3a3a48}
+.preview-bar .addr{
+  flex:1;margin-left:8px;padding:5px 11px;border-radius:7px;
+  background:rgba(0,0,0,.4);font-size:11.5px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.preview-frame{width:100%;height:600px;border:0;background:var(--bg);display:block}
+@media(max-width:980px){.preview-col{position:static}.preview-frame{height:460px}}
+
+.preview-label{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;font-size:13px;font-weight:650;color:var(--soft);gap:8px;flex-wrap:wrap
+}
+.pv-switch{display:flex;gap:5px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px}
+.pv-btn{
+  padding:6px 13px;border-radius:999px;border:none;background:transparent;
+  color:var(--soft);font-family:inherit;font-size:12.5px;font-weight:650;cursor:pointer;transition:.2s
+}
+.pv-btn.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0b12}
+
+/* ---------- Bildirim ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;z-index:99;
+  transform:translate(-50%,26px);opacity:0;pointer-events:none;
+  padding:13px 24px;border-radius:999px;background:#16161f;
+  border:1px solid var(--border-hi);font-size:14px;font-weight:600;
+  box-shadow:0 12px 36px rgba(0,0,0,.55);transition:.3s cubic-bezier(.22,.61,.36,1)
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:rgba(34,197,94,.5)}
+.toast.bad{border-color:rgba(239,68,68,.5)}
+
+/* ---------- Bilgi kutusu ---------- */
+.info{
+  display:flex;gap:12px;padding:15px 17px;border-radius:13px;
+  background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.24);
+  font-size:13.5px;color:var(--soft);margin-bottom:18px;line-height:1.65
+}
+.info b{color:var(--text)}
+.info.warn{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.28)}
+.info.good{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.28)}
+.cheat{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;color:var(--soft)}
+.cheat code{
+  font-family:ui-monospace,Consolas,monospace;font-size:12.5px;
+  background:rgba(0,0,0,.4);padding:2px 8px;border-radius:6px;color:var(--accent2);white-space:nowrap
+}
+.step{display:flex;gap:11px;margin-bottom:9px;align-items:flex-start}
+.step:last-child{margin-bottom:0}
+.step .n{
+  flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0b0b12;font-size:11.5px;font-weight:800;
+  display:grid;place-items:center;margin-top:2px
+}
+
+/* ---------- GitHub kayıt alanı ---------- */
+.gh-block{border-top:1px solid var(--border);margin-top:20px;padding-top:20px}
+.gh-status{font-size:13px;margin-top:11px;color:var(--dim)}
+.gh-status.ok{color:#86efac}
+.gh-status.bad{color:#fca5a5}
+
+/* ---------- İkon seçici ---------- */
+.icon-picker{
+  display:none;position:absolute;z-index:70;
+  width:290px;max-height:270px;overflow-y:auto;
+  background:#12121a;border:1px solid var(--border-hi);border-radius:13px;
+  padding:9px;box-shadow:0 18px 44px rgba(0,0,0,.6);
+  grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px
+}
+.icon-picker.on{display:grid}
+.icon-opt{
+  width:44px;height:44px;border-radius:10px;border:1px solid var(--border);
+  background:rgba(255,255,255,.05);cursor:pointer;display:grid;place-items:center;
+  color:var(--soft);transition:.15s;padding:0
+}
+.icon-opt:hover{background:rgba(255,255,255,.13);color:#fff;transform:scale(1.08)}
+.icon-opt svg{width:21px;height:21px;fill:currentColor}
+
+.empty-state{text-align:center;padding:26px 16px;color:var(--dim);font-size:14px}
+.add-btn{
+  width:100%;padding:14px;border-radius:13px;border:1.5px dashed var(--border-hi);
+  background:transparent;color:var(--soft);font-family:inherit;
+  font-size:14.5px;font-weight:650;cursor:pointer;transition:.2s
+}
+.add-btn:hover{border-color:var(--accent);color:var(--text);background:rgba(124,92,255,.08)}
+.sep{height:1px;background:var(--border);margin:22px 0}
+.badge-slug{
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
+  background:rgba(0,0,0,.4);padding:2px 8px;border-radius:6px;color:var(--dim)
+}
+</style>
+</head>
+<body>
+
+<div class="glow" aria-hidden="true"></div>
+
+<!-- ================= ÜST BAR ================= -->
+<header class="topbar">
+  <div class="brand"><span class="dot"></span> Yönetim Paneli</div>
+  <div class="spacer"></div>
+  <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">👁 Siteyi Görüntüle</a>
+  <button class="btn btn-primary" id="saveBtn" type="button">💾 Kaydet</button>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+  <!-- ================= SOL: FORM ================= -->
+  <div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="profil" type="button">👤 Profil</button>
+      <button class="tab" data-tab="linkler" type="button">🔗 Bağlantılar</button>
+      <button class="tab" data-tab="sayfalar" type="button">📄 Sayfalar</button>
+      <button class="tab" data-tab="bolumler" type="button">🗂 Bölümler</button>
+      <button class="tab" data-tab="gorunum" type="button">🎨 Görünüm</button>
+      <button class="tab" data-tab="icerik" type="button">📝 İçerik</button>
+    </div>
+
+    <!-- ---------- PROFİL ---------- -->
+    <section class="panel on" id="p-profil">
+      <div class="card">
+        <h2>Profil Bilgileri</h2>
+        <p class="hint">Sitenin en üstünde görünen kişisel bilgilerin.</p>
+
+        <div class="field">
+          <label for="f-name">Ad Soyad</label>
+          <input type="text" id="f-name" placeholder="Örn: Gökhan ÜZEN">
+        </div>
+
+        <div class="field">
+          <label for="f-title">Ünvan <span class="opt">(boş bırakılabilir)</span></label>
+          <input type="text" id="f-title" placeholder="Örn: Grafik Tasarımcı">
+          <div class="help">Boş bırakırsan bu satır sitede görünmez.</div>
+        </div>
+
+        <div class="field">
+          <label for="f-bio">Kısa Tanıtım <span class="opt">(boş bırakılabilir)</span></label>
+          <textarea id="f-bio" placeholder="1-2 cümlelik kendini tanıtma metni"></textarea>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="f-avatar">Profil Fotoğrafı</label>
+            <input type="url" id="f-avatar" placeholder="https://…">
+            <div class="help">GitHub avatarın otomatik eklendi. Değiştirmek için yeni bir görsel linki yapıştır.</div>
+          </div>
+          <div class="field">
+            <label for="f-email">E-posta <span class="opt">(boş bırakılabilir)</span></label>
+            <input type="email" id="f-email" placeholder="ornek@mail.com">
+            <div class="help">Yoksa "İletişim" düğmesi bloguna yönlenir.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Öne Çıkan Rozetler</h2>
+        <p class="hint">Profilin altında küçük etiketler olarak görünür. Boşsa bölüm gizlenir.</p>
+        <div id="highlightsList"></div>
+        <button class="add-btn" id="addHighlight" type="button">+ Rozet Ekle</button>
+      </div>
+    </section>
+
+    <!-- ---------- BAĞLANTILAR ---------- -->
+    <section class="panel" id="p-linkler">
+      <div class="card">
+        <h2>Bağlantılar</h2>
+        <p class="hint">
+          Sosyal medya, mağaza ve blog linklerin. ↑ ↓ düğmeleriyle sıralayabilirsin.
+          Yeni hesap eklemek çok kolay.
+        </p>
+        <div id="linksList"></div>
+        <button class="add-btn" id="addLink" type="button">+ Yeni Bağlantı Ekle</button>
+      </div>
+    </section>
+
+    <!-- ---------- SAYFALAR ---------- -->
+    <section class="panel" id="p-sayfalar">
+
+      <div class="card">
+        <h2>Sayfaların</h2>
+        <p class="hint">
+          Kendi sayfalarını oluştur: <b>Hakkımda</b>, <b>İletişim</b>, <b>Fiyatlar</b> gibi.
+          Oluşturduğun sayfa ana sayfada kart olarak görünür ve <span class="badge-slug">page.html?p=…</span> adresinde açılır.
+        </p>
+        <div id="pagesList"></div>
+        <button class="add-btn" id="addPage" type="button">+ Yeni Sayfa Oluştur</button>
+      </div>
+
+      <!-- Sayfa düzenleme formu -->
+      <div class="card" id="pageEditor" hidden>
+        <h2 id="pe-heading">Yeni Sayfa</h2>
+        <p class="hint">Sayfanın içeriğini buradan yaz. Sağdaki önizleme anında güncellenir.</p>
+
+        <div class="row">
+          <div class="field">
+            <label for="pe-title">Sayfa Başlığı</label>
+            <input type="text" id="pe-title" placeholder="Örn: Hakkımda">
+          </div>
+          <div class="field">
+            <label for="pe-slug">Sayfa Adresi</label>
+            <input type="text" id="pe-slug" placeholder="hakkimda">
+            <div class="help">Otomatik oluşur. Sadece harf ve sayı kullan.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pe-desc">Kısa Açıklama <span class="opt">(boş olabilir)</span></label>
+          <input type="text" id="pe-desc" placeholder="Sayfanın üstünde görünecek tek cümle">
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pe-badge">Üst Etiket <span class="opt">(boş olabilir)</span></label>
+            <input type="text" id="pe-badge" placeholder="Örn: Hakkımda">
+            <div class="help">Başlığın üstünde küçük yuvarlak etiket.</div>
+          </div>
+          <div class="field">
+            <label for="pe-group">Ana Sayfada Hangi Bölümde?</label>
+            <select id="pe-group"></select>
+            <div class="help">Kartın ana sayfada görüneceği bölüm.</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pe-icon">İkon</label>
+            <select id="pe-icon"></select>
+          </div>
+          <div class="field">
+            <label for="pe-color">Kart Rengi</label>
+            <input type="color" id="pe-color">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="pe-home" checked>
+            <span>Ana sayfada kart olarak göster</span>
+          </label>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="field">
+          <label for="pe-body">Sayfa İçeriği</label>
+          <div class="md-tools">
+            <button class="md-btn" data-md="h2" type="button">Başlık</button>
+            <button class="md-btn" data-md="h3" type="button">Alt Başlık</button>
+            <button class="md-btn" data-md="b" type="button">Kalın</button>
+            <button class="md-btn" data-md="i" type="button">İtalik</button>
+            <button class="md-btn" data-md="ul" type="button">Liste</button>
+            <button class="md-btn" data-md="quote" type="button">Alıntı</button>
+            <button class="md-btn" data-md="link" type="button">Bağlantı</button>
+            <button class="md-btn" data-md="img" type="button">Görsel</button>
+            <button class="md-btn" data-md="hr" type="button">Ayırıcı</button>
+          </div>
+          <textarea id="pe-body" placeholder="Sayfanın içeriğini buraya yaz…&#10;&#10;Yeni satır = yeni paragraf."></textarea>
+          <div class="help">Biçimlendirme ipuçları:</div>
+          <div class="cheat" style="margin-top:9px">
+            <code># Bölüm Başlığı</code><span>Büyük bölüm başlığı</span>
+            <code>## Alt Başlık</code><span>Küçük alt başlık</span>
+            <code>**kalın**</code><span>Metni kalın yapar</span>
+            <code>- madde</code><span>Madde işaretli liste</span>
+            <code>&gt; alıntı</code><span>Alıntı kutusu</span>
+            <code>[metin](bağlantı)</code><span>Tıklanabilir bağlantı</span>
+            <code>![açıklama](görsel)</code><span>Görsel ekle</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn btn-primary" id="peDone" type="button">✓ Sayfayı Bitir</button>
+          <button class="btn btn-ghost" id="peOpen" type="button" hidden>Sayfayı Aç ↗</button>
+          <button class="btn btn-danger" id="peDelete" type="button">Sil</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Sayfa Ekleme Nasıl Çalışır?</h2>
+        <p class="hint">3 adım:</p>
+        <div class="step"><span class="n">1</span><div><b>+ Yeni Sayfa Oluştur</b> de, başlığı ve içeriği yaz.</div></div>
+        <div class="step"><span class="n">2</span><div>Sağdaki önizlemeyi kontrol et, beğenince <b>✓ Sayfayı Bitir</b> de.</div></div>
+        <div class="step"><span class="n">3</span><div>En alttaki <b>💾 Kaydet</b> ile siteye gönder. 1-2 dakikada yayında.</div></div>
+      </div>
+    </section>
+
+    <!-- ---------- BÖLÜMLER ---------- -->
+    <section class="panel" id="p-bolumler">
+      <div class="card">
+        <h2>Bölüm Başlıkları</h2>
+        <p class="hint">Bağlantıların ve sayfalarının gruplandığı bölümlerin adı ve açıklaması.</p>
+        <div id="groupsList"></div>
+        <button class="add-btn" id="addGroup" type="button">+ Yeni Bölüm Ekle</button>
+      </div>
+    </section>
+
+    <!-- ---------- GÖRÜNÜM ---------- -->
+    <section class="panel" id="p-gorunum">
+      <div class="card">
+        <h2>Renkler</h2>
+        <p class="hint">Sitenin ana vurgu rengi. Değiştirdiğin an önizlemeye yansır.</p>
+        <div class="row">
+          <div class="field">
+            <label for="f-accent">Ana Renk</label>
+            <input type="color" id="f-accent">
+          </div>
+          <div class="field">
+            <label for="f-accent2">İkincil Renk</label>
+            <input type="color" id="f-accent2">
+          </div>
+        </div>
+        <div class="help" style="margin-top:10px">
+          Öneri: Koyu sitede mor (#7c5cff) + camgöbeği (#22d3ee) çok şık durur.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Alt Bilgi</h2>
+        <p class="hint">Sayfanın en altında görünen satırlar.</p>
+        <div class="field">
+          <label for="f-footer">Alt Bilgi Metni</label>
+          <input type="text" id="f-footer" placeholder="Tüm hakları saklıdır.">
+        </div>
+        <div class="field">
+          <label for="f-note">Küçük Not</label>
+          <input type="text" id="f-note" placeholder="GitHub Pages ile yayınladı">
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- İÇERİK ---------- -->
+    <section class="panel" id="p-icerik">
+      <div class="card">
+        <h2>YouTube Videoları</h2>
+        <p class="hint">Kanalındaki videolar sitede otomatik olarak listelenir.</p>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="f-yten">
+            <span>Videolar bölümü gösterilsin</span>
+          </label>
+        </div>
+        <div class="field">
+          <label for="f-ytpl">Video Listesi / Kanal ID</label>
+          <input type="text" id="f-ytpl" placeholder="UU… veya video ID">
+          <div class="help">Şu an kanalının otomatik listesi bağlı.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Blog Son Yazılar</h2>
+        <p class="hint">Blogundaki son yazılar sitede otomatik listelenir.</p>
+        <div class="field">
+          <label class="check">
+            <input type="checkbox" id="f-blgen">
+            <span>Blog bölümü gösterilsin</span>
+          </label>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="f-blfeed">Blog Adresi</label>
+            <input type="text" id="f-blfeed" placeholder="site.blogspot.com">
+          </div>
+          <div class="field">
+            <label for="f-blcount">Kaç Yazı?</label>
+            <input type="text" id="f-blcount" placeholder="6">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Sayfa Başlığı</h2>
+        <p class="hint">Tarayıcı sekmesinde ve arama sonuçlarında görünen isim.</p>
+        <div class="field">
+          <label for="f-doctitle">Başlık</label>
+          <input type="text" id="f-doctitle" placeholder="Otomatik: Ad Soyad">
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KAYDET ================= -->
+    <div class="card" id="saveCard">
+      <h2>Değişiklikleri Kaydet</h2>
+      <p class="hint">İki yol var — sana uygun olanı seç.</p>
+
+      <div class="info">
+        <span>💡</span>
+        <div>
+          <b>Yol 1 — Hızlı:</b> "Dosyayı İndir" de, çıkan <b>content.js</b> dosyasını
+          GitHub deposundaki aynı dosyanın üzerine sürükle. Site 1 dakika içinde güncellenir.
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+        <button class="btn btn-ghost" id="downloadBtn" type="button">⬇ Dosyayı İndir</button>
+        <button class="btn btn-ghost" id="copyBtn" type="button">📋 İçeriği Kopyala</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">↩ Sıfırla</button>
+      </div>
+
+      <div class="gh-block">
+        <div class="info warn">
+          <span>⚡</span>
+          <div>
+            <b>Yol 2 — Tek tık:</b> GitHub token'ı bir kez gir, kaydettiğin an site
+            doğrudan güncellensin. Token yalnızca senin tarayıcında saklanır.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ghToken">GitHub Personal Access Token</label>
+          <input type="text" id="ghToken" placeholder="github_pat_…" autocomplete="off" style="font-family:ui-monospace,monospace;font-size:13px">
+          <div class="help">
+            <a href="https://github.com/settings/tokens/new?scopes=repo&description=kisisel-site" target="_blank" rel="noopener">Buradan token oluştur →</a>
+            &nbsp;("repo" izni işaretli olsun)
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ghRepo">Depo</label>
+            <input type="text" id="ghRepo" value="gokhanuzen.github.io" placeholder="kullaniciadi.github.io">
+          </div>
+          <div class="field">
+            <label for="ghBranch">Dal</label>
+            <input type="text" id="ghBranch" value="main" placeholder="main">
+          </div>
+        </div>
+
+        <button class="btn btn-ok" id="ghSaveBtn" type="button" style="width:100%;justify-content:center">
+          ⚡ GitHub'a Doğrudan Kaydet
+        </button>
+        <div class="gh-status" id="ghStatus"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= SAĞ: ÖNİZLEME ================= -->
+  <aside class="preview-col">
+    <div class="preview-label">
+      <div class="pv-switch">
+        <button class="pv-btn on" data-pv="site" type="button">🌐 Ana Sayfa</button>
+        <button class="pv-btn" data-pv="page" type="button">📄 Sayfa</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="refreshPrev" type="button">↻ Yenile</button>
+    </div>
+    <div class="preview-shell">
+      <div class="preview-bar">
+        <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+        <span class="addr" id="pvAddr">gokhanuzen.github.io</span>
+      </div>
+      <iframe class="preview-frame" id="preview" title="Site önizlemesi"></iframe>
+    </div>
+    <div class="help" style="margin-top:10px">
+      Önizleme anlık olarak güncellenir. Kaydetmeden önce nasıl göründüğünü görebilirsin.
+    </div>
+  </aside>
+
+</div>
+</div>
+
+<!-- İkon seçici -->
+<div class="icon-picker" id="iconPicker"></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="content.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   DURUM
+   ============================================================ */
+var DATA = JSON.parse(JSON.stringify(window.SITE));
+if(!DATA.pages) DATA.pages = [];
+var ICONS = window.SITE_ICONS || {};
+var dirty = false;
+var editingPage = -1;        // düzenlenen sayfanın indeksi (-1 = yeni)
+var slugTouched = false;     // kullanıcı slug'ı elle değiştirdi mi
+var pvMode = "site";         // "site" | "page"
+
+function $(s){ return document.querySelector(s); }
+function esc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function iconSvg(n){
+  var ic = ICONS[n] || ICONS.link || ICONS.file;
+  if(!ic) return "";
+  return '<svg viewBox="0 0 '+(ic.box||24)+' '+(ic.box||24)+'"><path d="'+ic.d+'"/></svg>';
+}
+function absUrl(u){
+  if(!u) return "";
+  if(/^(https?:)?\/\//i.test(u) || u.indexOf("mailto:")===0) return u;
+  if(u.indexOf("www.")===0) return "https://"+u;
+  return "https://"+u;
+}
+function toast(m,kind){
+  var t=$("#toast"); t.textContent=m;
+  t.className="toast show"+(kind?" "+kind:"");
+  clearTimeout(t._h);
+  t._h=setTimeout(function(){ t.className="toast"+(kind?" "+kind:""); },3000);
+}
+function mark(){ dirty=true; }
+function slugify(s){
+  var map={"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","Ç":"c","Ğ":"g","İ":"i","Ö":"o","Ş":"s","Ü":"u","â":"a","î":"i","û":"u"};
+  return String(s||"")
+    .replace(/[çğıöşüÇĞİÖŞÜâîû]/g,function(m){return map[m]||m;})
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-")
+    .replace(/^-+|-+$/g,"")
+    .slice(0,50);
+}
+
+/* ============================================================
+   SEKMELER
+   ============================================================ */
+document.querySelectorAll(".tab").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});
+    document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on");});
+    b.classList.add("on");
+    $("#p-"+b.dataset.tab).classList.add("on");
+    if(b.dataset.tab==="sayfalar" && editingPage<0) setPreview("site");
+    if(b.dataset.tab!=="sayfalar") setPreview("site");
+  });
+});
+
+/* ============================================================
+   PROFİL
+   ============================================================ */
+function bindText(sel, get, set){
+  var el=$(sel); el.value=get();
+  el.addEventListener("input",function(){ set(el.value); mark(); refresh(); });
+}
+bindText("#f-name",  function(){return DATA.profile.name||"";},     function(v){DATA.profile.name=v;});
+bindText("#f-title", function(){return DATA.profile.title||"";},    function(v){DATA.profile.title=v;});
+bindText("#f-bio",   function(){return DATA.profile.bio||"";},      function(v){DATA.profile.bio=v;});
+bindText("#f-avatar",function(){return DATA.profile.avatar||"";},   function(v){DATA.profile.avatar=v;});
+bindText("#f-email", function(){return DATA.profile.email||"";},    function(v){DATA.profile.email=v;});
+bindText("#f-accent", function(){return DATA.theme.accent||"#7c5cff";},  function(v){DATA.theme.accent=v;});
+bindText("#f-accent2",function(){return DATA.theme.accent2||"#22d3ee";}, function(v){DATA.theme.accent2=v;});
+bindText("#f-footer",function(){return (DATA.footer||{}).text||"";},function(v){DATA.footer.text=v;});
+bindText("#f-note",  function(){return (DATA.footer||{}).note||"";},function(v){DATA.footer.note=v;});
+
+bindText("#f-ytpl", function(){return (DATA.youtube||{}).playlist||"";}, function(v){DATA.youtube.playlist=v;});
+bindText("#f-blfeed",function(){return (DATA.blog||{}).feed||"";},   function(v){DATA.blog.feed=v;});
+bindText("#f-blcount",function(){return String((DATA.blog||{}).count||6);}, function(v){DATA.blog.count=parseInt(v,10)||6;});
+bindText("#f-doctitle",function(){return DATA.docTitle||"";}, function(v){DATA.docTitle=v;});
+
+$("#f-yten").checked = !!(DATA.youtube && DATA.youtube.enabled);
+$("#f-blgen").checked = !!(DATA.blog && DATA.blog.enabled);
+$("#f-yten").addEventListener("change",function(){
+  DATA.youtube = DATA.youtube || {};
+  DATA.youtube.enabled = this.checked; mark(); refresh();
+});
+$("#f-blgen").addEventListener("change",function(){
+  DATA.blog = DATA.blog || {};
+  DATA.blog.enabled = this.checked; mark(); refresh();
+});
+
+/* ============================================================
+   ROZETLER
+   ============================================================ */
+function renderHighlights(){
+  var box=$("#highlightsList");
+  var list=DATA.highlights||[];
+  if(!list.length){
+    box.innerHTML='<div class="empty-state">Henüz rozet yok.</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(h,i){
+    return '<div class="item"><div class="item-head">'+
+      '<span class="mini-icon">⭐</span>'+
+      '<span class="iname">Rozet '+(i+1)+'</span>'+
+      '<button class="icon-btn del" data-i="'+i+'" data-t="hl" title="Sil">✕</button>'+
+      '</div>'+
+      '<input type="text" data-i="'+i+'" data-t="hlv" value="'+esc(h.text||"")+'" placeholder="Örn: 10K+ Takipçi"></div>';
+  }).join("");
+}
+$("#addHighlight").addEventListener("click",function(){
+  DATA.highlights=DATA.highlights||[];
+  DATA.highlights.push({text:""});
+  mark(); renderHighlights(); refresh();
+  var inputs=$("#highlightsList").querySelectorAll("input");
+  if(inputs.length) inputs[inputs.length-1].focus();
+});
+
+/* ============================================================
+   GRUPLAR
+   ============================================================ */
+function renderGroups(){
+  var box=$("#groupsList");
+  box.innerHTML=(DATA.groups||[]).map(function(g,i){
+    return '<div class="item"><div class="item-head">'+
+      '<span class="mini-icon">🗂</span>'+
+      '<span class="iname">'+esc(g.title||"Başlıksız")+'</span>'+
+      '<button class="icon-btn" data-i="'+i+'" data-t="gup" title="Yukarı">↑</button>'+
+      '<button class="icon-btn" data-i="'+i+'" data-t="gdown" title="Aşağı">↓</button>'+
+      '<button class="icon-btn del" data-i="'+i+'" data-t="g" title="Sil">✕</button>'+
+      '</div>'+
+      '<div class="grid3">'+
+        '<div class="field"><label>Bölüm Adı</label>'+
+          '<input type="text" data-i="'+i+'" data-t="gt" value="'+esc(g.title||"")+'"></div>'+
+        '<div class="field"><label>Kısa Kod</label>'+
+          '<input type="text" data-i="'+i+'" data-t="gid" value="'+esc(g.id||"")+'" placeholder="social"></div>'+
+        '<div class="field span2"><label>Açıklama <span class="opt">(boş olabilir)</span></label>'+
+          '<input type="text" data-i="'+i+'" data-t="gs" value="'+esc(g.subtitle||"")+'"></div>'+
+      '</div></div>';
+  }).join("");
+  fillGroupSelects();
+}
+$("#addGroup").addEventListener("click",function(){
+  DATA.groups=DATA.groups||[];
+  DATA.groups.push({id:"yeni"+(DATA.groups.length+1),title:"Yeni Bölüm",subtitle:""});
+  mark(); renderGroups(); renderLinksForm(); refresh();
+});
+
+function fillGroupSelects(){
+  var opts=(DATA.groups||[]).map(function(g){
+    return '<option value="'+esc(g.id)+'">'+esc(g.title||g.id)+'</option>';
+  }).join("");
+  var sel=$("#pe-group");
+  var cur=sel.value;
+  sel.innerHTML=opts;
+  if(cur) sel.value=cur;
+}
+
+/* ============================================================
+   BAĞLANTILAR
+   ============================================================ */
+function groupOptions(sel){
+  return (DATA.groups||[]).map(function(g){
+    return '<option value="'+esc(g.id)+'"'+(sel===g.id?" selected":"")+'>'+esc(g.title||g.id)+'</option>';
+  }).join("");
+}
+function iconOptions(sel){
+  return Object.keys(ICONS).map(function(k){
+    return '<option value="'+esc(k)+'"'+(sel===k?" selected":"")+'>'+esc(k)+'</option>';
+  }).join("");
+}
+
+function renderLinksForm(){
+  var box=$("#linksList");
+  var list=DATA.links||[];
+  if(!list.length){
+    box.innerHTML='<div class="empty-state">Henüz bağlantı yok.</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(l,i){
+    var color=l.color||"#7c5cff";
+    return '<div class="item" data-i="'+i+'">'+
+      '<div class="item-head">'+
+        '<span class="mini-icon" style="color:'+esc(color)+'" data-icon="'+i+'">'+iconSvg(l.icon)+'</span>'+
+        '<span class="iname">'+esc(l.label||"Yeni bağlantı")+'</span>'+
+        '<button class="icon-btn" data-i="'+i+'" data-t="up" title="Yukarı">↑</button>'+
+        '<button class="icon-btn" data-i="'+i+'" data-t="down" title="Aşağı">↓</button>'+
+        '<button class="icon-btn del" data-i="'+i+'" data-t="l" title="Sil">✕</button>'+
+      '</div>'+
+      '<div class="grid3">'+
+        '<div class="field"><label>Görünen İsim</label>'+
+          '<input type="text" data-i="'+i+'" data-t="ll" value="'+esc(l.label||"")+'"></div>'+
+        '<div class="field"><label>Bağlantı</label>'+
+          '<input type="text" data-i="'+i+'" data-t="lu" value="'+esc(l.url||"")+'" placeholder="https://…"></div>'+
+        '<div class="field"><label>Bölüm</label>'+
+          '<select data-i="'+i+'" data-t="lg">'+groupOptions(l.group)+'</select></div>'+
+        '<div class="field"><label>İkon</label>'+
+          '<select data-i="'+i+'" data-t="li">'+iconOptions(l.icon)+'</select></div>'+
+        '<div class="field"><label>Alt Not <span class="opt">(boş olabilir)</span></label>'+
+          '<input type="text" data-i="'+i+'" data-t="ln" value="'+esc(l.note||"")+'" placeholder="örn: @kullaniciadi"></div>'+
+        '<div class="field"><label>Rengi</label>'+
+          '<input type="color" data-i="'+i+'" data-t="lc" value="'+esc(color)+'"></div>'+
+      '</div></div>';
+  }).join("");
+}
+
+$("#addLink").addEventListener("click",function(){
+  DATA.links=DATA.links||[];
+  var first=(DATA.groups&&DATA.groups[0])?DATA.groups[0].id:"social";
+  DATA.links.push({group:first,label:"Yeni bağlantı",url:"",icon:"link",color:"#7c5cff",note:""});
+  mark(); renderLinksForm(); refresh();
+  var inputs=$("#linksList").querySelectorAll('input[data-t="ll"]');
+  if(inputs.length){ inputs[inputs.length-1].focus(); inputs[inputs.length-1].select(); }
+});
+
+/* ============================================================
+   SAYFALAR
+   ============================================================ */
+function renderPagesList(){
+  var box=$("#pagesList");
+  var list=DATA.pages||[];
+  if(!list.length){
+    box.innerHTML='<div class="empty-state">Henüz sayfa yok. İlk sayfanı oluştur!</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(p,i){
+    var color=p.color||"#22d3ee";
+    var hidden=p.showHome===false;
+    return '<div class="item" data-pi="'+i+'">'+
+      '<div class="item-head">'+
+        '<span class="mini-icon" style="color:'+esc(color)+'">'+iconSvg(p.icon||"file")+'</span>'+
+        '<span class="iname">'+esc(p.title||"Başlıksız")+
+          '<br><span class="isub">page.html?p='+esc(p.slug||"—")+(hidden?" · gizli":"")+'</span></span>'+
+        '<button class="icon-btn" data-i="'+i+'" data-t="pup" title="Yukarı">↑</button>'+
+        '<button class="icon-btn" data-i="'+i+'" data-t="pdown" title="Aşağı">↓</button>'+
+        '<button class="icon-btn" data-i="'+i+'" data-t="pedit" title="Düzenle">✏️</button>'+
+        '<button class="icon-btn del" data-i="'+i+'" data-t="pdel" title="Sil">✕</button>'+
+      '</div></div>';
+  }).join("");
+}
+
+function openPageEditor(i){
+  editingPage = i;
+  slugTouched = true;
+  var p = DATA.pages[i];
+  $("#pe-heading").textContent = "Sayfayı Düzenle";
+  $("#pe-title").value = p.title||"";
+  $("#pe-slug").value  = p.slug||"";
+  $("#pe-desc").value  = p.desc||"";
+  $("#pe-badge").value = p.badge||"";
+  $("#pe-icon").value  = p.icon||"file";
+  $("#pe-color").value = p.color||"#22d3ee";
+  $("#pe-home").checked = p.showHome!==false;
+  $("#pe-body").value  = p.body||"";
+  fillGroupSelects();
+  if(p.group) $("#pe-group").value = p.group;
+  $("#peOpen").hidden = false;
+  $("#peOpen").onclick = function(){
+    if(p.slug) window.open("page.html?p="+encodeURIComponent(p.slug),"_blank");
+  };
+  $("#pageEditor").hidden = false;
+  $("#pageEditor").scrollIntoView({behavior:"smooth",block:"nearest"});
+  setPreview("page");
+  $("#pe-title").focus();
+}
+
+function newPage(){
+  DATA.pages=DATA.pages||[];
+  var base="yeni-sayfa", slug=base, n=2;
+  while(DATA.pages.some(function(p){return p.slug===slug;})){ slug=base+"-"+n; n++; }
+  DATA.pages.push({
+    slug:slug, title:"", desc:"", badge:"",
+    icon:"file", color:"#22d3ee",
+    group:(DATA.groups&&DATA.groups[0])?DATA.groups[0].id:"",
+    showHome:true, body:""
+  });
+  editingPage = DATA.pages.length-1;
+  slugTouched = false;
+  mark(); renderPagesList();
+  openPageEditor(editingPage);
+  slugTouched = false;
+  $("#pe-slug").value = slug;
+  $("#pe-heading").textContent = "Yeni Sayfa";
+  $("#peOpen").hidden = true;
+  $("#pe-title").value = "";
+  $("#pe-desc").value = "";
+  $("#pe-badge").value = "";
+  $("#pe-body").value = "";
+  $("#pe-title").focus();
+}
+
+$("#addPage").addEventListener("click", newPage);
+
+/* Sayfa form alanları */
+function bindPE(sel, get, set){
+  var el=$(sel);
+  el.addEventListener("input",function(){ set(el.value); mark(); renderPagesList(); refresh(); });
+}
+bindPE("#pe-title", null, function(v){
+  var p=DATA.pages[editingPage]; if(!p) return;
+  p.title=v;
+  if(!slugTouched){
+    var s=slugify(v);
+    if(s){ p.slug=s; $("#pe-slug").value=s; }
+  }
+});
+$("#pe-slug").addEventListener("input",function(){
+  var p=DATA.pages[editingPage]; if(!p) return;
+  slugTouched=true;
+  var s=slugify(this.value);
+  p.slug=s;
+  if(this.value!==s) this.value=s;
+  mark(); renderPagesList(); refresh();
+});
+bindPE("#pe-desc",  null, function(v){ var p=DATA.pages[editingPage]; if(p) p.desc=v; });
+bindPE("#pe-badge", null, function(v){ var p=DATA.pages[editingPage]; if(p) p.badge=v; });
+bindPE("#pe-body",  null, function(v){ var p=DATA.pages[editingPage]; if(p) p.body=v; });
+$("#pe-icon").addEventListener("change",function(){
+  var p=DATA.pages[editingPage]; if(p){ p.icon=this.value; mark(); renderPagesList(); refresh(); }
+});
+$("#pe-color").addEventListener("input",function(){
+  var p=DATA.pages[editingPage]; if(p){ p.color=this.value; mark(); renderPagesList(); refresh(); }
+});
+$("#pe-group").addEventListener("change",function(){
+  var p=DATA.pages[editingPage]; if(p){ p.group=this.value; mark(); refresh(); }
+});
+$("#pe-home").addEventListener("change",function(){
+  var p=DATA.pages[editingPage]; if(p){ p.showHome=this.checked; mark(); renderPagesList(); refresh(); }
+});
+
+/* Markdown araçları */
+document.querySelectorAll(".md-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    var ta=$("#pe-body");
+    var kind=b.dataset.md;
+    var start=ta.selectionStart, end=ta.selectionEnd;
+    var sel=ta.value.slice(start,end);
+    var text;
+
+    if(kind==="b")        text="**"+(sel||"kalın metin")+"**";
+    else if(kind==="i")   text="*"+(sel||"italik metin")+"*";
+    else if(kind==="link")text="["+(sel||"bağlantı metni")+"](https://example.com)";
+    else if(kind==="img") text="!["+(sel||"açıklama")+"](https://example.com/gorsel.jpg)";
+    else if(kind==="h2")  text="# "+(sel||"Bölüm Başlığı")+"\n\n";
+    else if(kind==="h3")  text="## "+(sel||"Alt Başlık")+"\n\n";
+    else if(kind==="ul")  text=(sel? sel.split("\n").map(function(l){return "- "+l;}).join("\n") : "- madde bir\n- madde iki\n- madde üç")+"\n\n";
+    else if(kind==="quote") text="> "+(sel||"Alıntı metni")+"\n\n";
+    else if(kind==="hr")  text="\n---\n\n";
+    else return;
+
+    ta.value = ta.value.slice(0,start)+text+ta.value.slice(end);
+    ta.focus();
+    ta.setSelectionRange(start+text.length, start+text.length);
+    var p=DATA.pages[editingPage];
+    if(p){ p.body=ta.value; mark(); refresh(); }
+  });
+});
+
+$("#peDone").addEventListener("click",function(){
+  var p=DATA.pages[editingPage];
+  if(p && !p.title.trim()){
+    toast("Önce bir sayfa başlığı yaz.","bad");
+    $("#pe-title").focus();
+    return;
+  }
+  $("#pageEditor").hidden=true;
+  editingPage=-1;
+  renderPagesList();
+  setPreview("site");
+  toast("Sayfa hazır! Kaydetmeyi unutma.","ok");
+});
+
+$("#peDelete").addEventListener("click",function(){
+  if(editingPage<0) return;
+  var p=DATA.pages[editingPage];
+  if(!confirm('"'+(p.title||"Bu sayfa")+'" silinsin mi?')) return;
+  DATA.pages.splice(editingPage,1);
+  editingPage=-1;
+  $("#pageEditor").hidden=true;
+  mark(); renderPagesList(); setPreview("site"); refresh();
+  toast("Sayfa silindi.");
+});
+
+/* ============================================================
+   GENEL FORM OLAYLARI (bağlantılar + rozetler)
+   ============================================================ */
+document.addEventListener("input",function(e){
+  var el=e.target, t=el.dataset.t;
+  if(!t) return;
+  var i=parseInt(el.dataset.i,10);
+
+  if(t==="hlv"){ DATA.highlights[i].text=el.value; }
+  else if(t==="ll"){ DATA.links[i].label=el.value; updateLinkHead(i); }
+  else if(t==="lu"){ DATA.links[i].url=el.value; }
+  else if(t==="ln"){ DATA.links[i].note=el.value; }
+  else if(t==="lc"){ DATA.links[i].color=el.value; updateLinkHead(i); }
+  else if(t==="lg"){ DATA.links[i].group=el.value; }
+  else if(t==="li"){ DATA.links[i].icon=el.value; updateLinkHead(i); }
+  else if(t==="gt"){ DATA.groups[i].title=el.value; fillGroupSelects(); }
+  else if(t==="gid"){ DATA.groups[i].id=el.value.trim(); }
+  else if(t==="gs"){ DATA.groups[i].subtitle=el.value; }
+  else return;
+  mark(); refresh();
+});
+document.addEventListener("change",function(e){
+  var el=e.target, t=el.dataset.t;
+  if(!t) return;
+  var i=parseInt(el.dataset.i,10);
+  if(t==="lg"){ DATA.links[i].group=el.value; mark(); refresh(); }
+  if(t==="li"){ DATA.links[i].icon=el.value; updateLinkHead(i); mark(); refresh(); }
+  if(t==="gid"){ renderLinksForm(); refresh(); }
+});
+
+function updateLinkHead(i){
+  var item=$('#linksList .item[data-i="'+i+'"]');
+  if(!item) return;
+  var l=DATA.links[i];
+  item.querySelector(".iname").textContent=l.label||"Yeni bağlantı";
+  var mini=item.querySelector(".mini-icon");
+  mini.style.color=l.color||"#7c5cff";
+  mini.innerHTML=iconSvg(l.icon);
+}
+
+/* Tıklama: sil / sırala / düzenle */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-t]");
+  if(!b) return;
+  var t=b.dataset.t, i=parseInt(b.dataset.i,10);
+
+  if(t==="hl"){ DATA.highlights.splice(i,1); mark(); renderHighlights(); refresh(); }
+  else if(t==="g"){
+    var g=DATA.groups[i];
+    var used=(DATA.links||[]).some(function(l){return l.group===g.id;});
+    if(used && !confirm("Bu bölümü silmek istiyor musun? İçindeki bağlantılar silinmez ama bölümsüz kalır.")) return;
+    if(!used && !confirm("Bu bölüm silinsin mi?")) return;
+    DATA.groups.splice(i,1); mark(); renderGroups(); renderLinksForm(); fillGroupSelects(); refresh();
+  }
+  else if(t==="gup" && i>0){ swap(DATA.groups,i,i-1); mark(); renderGroups(); renderLinksForm(); refresh(); }
+  else if(t==="gdown" && i<DATA.groups.length-1){ swap(DATA.groups,i,i+1); mark(); renderGroups(); renderLinksForm(); refresh(); }
+  else if(t==="l"){
+    if(!confirm("Bu bağlantıyı silmek istiyor musun?")) return;
+    DATA.links.splice(i,1); mark(); renderLinksForm(); refresh();
+  }
+  else if(t==="up" && i>0){ swap(DATA.links,i,i-1); mark(); renderLinksForm(); refresh(); }
+  else if(t==="down" && i<DATA.links.length-1){ swap(DATA.links,i,i+1); mark(); renderLinksForm(); refresh(); }
+  else if(t==="pedit"){ openPageEditor(i); }
+  else if(t==="pdel"){
+    var p=DATA.pages[i];
+    if(!confirm('"'+(p.title||"Bu sayfa")+'" silinsin mi?')) return;
+    DATA.pages.splice(i,1);
+    if(editingPage===i){ editingPage=-1; $("#pageEditor").hidden=true; }
+    else if(editingPage>i) editingPage--;
+    mark(); renderPagesList(); refresh();
+    toast("Sayfa silindi.");
+  }
+  else if(t==="pup" && i>0){ swap(DATA.pages,i,i-1); mark(); renderPagesList(); refresh(); }
+  else if(t==="pdown" && i<DATA.pages.length-1){ swap(DATA.pages,i,i+1); mark(); renderPagesList(); refresh(); }
+});
+function swap(a,i,j){ var t=a[i]; a[i]=a[j]; a[j]=t; }
+
+/* ============================================================
+   İKON SEÇİCİ (bağlantılar için)
+   ============================================================ */
+var picker=$("#iconPicker");
+var pickerTarget=null;
+
+function buildPicker(){
+  picker.innerHTML=Object.keys(ICONS).map(function(k){
+    return '<button class="icon-opt" data-k="'+esc(k)+'" title="'+esc(k)+'">'+iconSvg(k)+'</button>';
+  }).join("");
+}
+buildPicker();
+
+document.addEventListener("click",function(e){
+  var mini=e.target.closest(".mini-icon[data-icon]");
+  if(mini){
+    pickerTarget=parseInt(mini.dataset.icon,10);
+    var r=mini.getBoundingClientRect();
+    picker.style.left=Math.min(r.left, window.innerWidth-306)+"px";
+    picker.style.top=(r.bottom+7+window.scrollY)+"px";
+    picker.classList.add("on");
+    return;
+  }
+  var opt=e.target.closest(".icon-opt");
+  if(opt && pickerTarget!==null){
+    DATA.links[pickerTarget].icon=opt.dataset.k;
+    mark(); renderLinksForm(); refresh();
+    picker.classList.remove("on");
+    pickerTarget=null;
+    return;
+  }
+  if(!e.target.closest("#iconPicker")){ picker.classList.remove("on"); pickerTarget=null; }
+});
+
+/* ============================================================
+   ÖNİZLEME
+   ============================================================ */
+var prevTimer=null;
+var fileCache={};
+
+function refresh(){
+  clearTimeout(prevTimer);
+  prevTimer=setTimeout(buildPreview,260);
+}
+
+function loadFile(name){
+  if(fileCache[name]) return Promise.resolve(fileCache[name]);
+  return fetch(name).then(function(r){
+    if(!r.ok) throw new Error(name+" okunamadı");
+    return r.text();
+  }).then(function(t){ fileCache[name]=t; return t; });
+}
+
+function inlineData(extra){
+  return "<script>window.SITE="+JSON.stringify(DATA)+
+         ";window.SITE_ICONS="+JSON.stringify(ICONS)+";"+
+         (extra||"")+"<\/script>";
+}
+
+function buildPreview(){
+  if(pvMode==="page"){ buildPagePreview(); return; }
+
+  loadFile("index.html").then(function(t){
+    var html=t.replace(/<script src=["']content\.js["']><\/script>/, inlineData());
+    html=html.replace("</head>","<style>html{scrollbar-width:thin}body{scrollbar-width:thin}</style></head>");
+    $("#preview").srcdoc=html;
+    $("#pvAddr").textContent="gokhanuzen.github.io";
+  }).catch(function(err){
+    $("#preview").srcdoc='<body style="background:#08080c;color:#aaa;font-family:sans-serif;padding:30px">Önizleme yüklenemedi: '+esc(err.message)+"</body>";
+  });
+}
+
+function buildPagePreview(){
+  var p = editingPage>=0 ? DATA.pages[editingPage] : (DATA.pages[0]||null);
+
+  if(!p){
+    $("#preview").srcdoc='<body style="background:#08080c;color:#6e6e85;font-family:sans-serif;padding:40px;text-align:center;line-height:1.8">'+
+      '📄<br>Önce bir sayfa oluştur.<br><br>'+
+      '<span style="font-size:13px">+ Yeni Sayfa Oluştur düğmesine bas</span></body>';
+    $("#pvAddr").textContent="page.html?p=…";
+    return;
+  }
+
+  loadFile("page.html").then(function(t){
+    var extra="window.__FORCE_SLUG="+JSON.stringify(p.slug||"")+";";
+    var html=t.replace(/<script src=["']content\.js["']><\/script>/, inlineData(extra));
+    $("#preview").srcdoc=html;
+    $("#pvAddr").textContent="page.html?p="+(p.slug||"…");
+  }).catch(function(err){
+    $("#preview").srcdoc='<body style="background:#08080c;color:#aaa;font-family:sans-serif;padding:30px">Önizleme yüklenemedi: '+esc(err.message)+"</body>";
+  });
+}
+
+function setPreview(mode){
+  pvMode=mode;
+  document.querySelectorAll(".pv-btn").forEach(function(b){
+    b.classList.toggle("on", b.dataset.pv===mode);
+  });
+  buildPreview();
+}
+document.querySelectorAll(".pv-btn").forEach(function(b){
+  b.addEventListener("click",function(){ setPreview(b.dataset.pv); });
+});
+$("#refreshPrev").addEventListener("click",function(){ fileCache={}; buildPreview(); toast("Önizleme yenilendi"); });
+
+/* ============================================================
+   SERİALİZASYON
+   ============================================================ */
+function serialize(){
+  var clone=JSON.parse(JSON.stringify(DATA));
+  return "window.SITE = "+JSON.stringify(clone,null,2)+";\n";
+}
+
+/* ============================================================
+   KAYDETME
+   ============================================================ */
+$("#saveBtn").addEventListener("click",function(){
+  $("#saveCard").scrollIntoView({behavior:"smooth",block:"start"});
+  setTimeout(function(){ $("#downloadBtn").focus(); },400);
+});
+
+$("#downloadBtn").addEventListener("click",function(){
+  var blob=new Blob([serialize()],{type:"text/javascript;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="content.js";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  toast("content.js indirildi ✓","ok");
+});
+
+$("#copyBtn").addEventListener("click",function(){
+  navigator.clipboard.writeText(serialize()).then(function(){
+    toast("İçerik panoya kopyalandı ✓","ok");
+  }).catch(function(){
+    toast("Kopyalanamadı, dosyayı indir.","bad");
+  });
+});
+
+$("#resetBtn").addEventListener("click",function(){
+  if(!confirm("Tüm değişiklikler silinip orijinal haline dönülecek. Emin misin?")) return;
+  location.reload();
+});
+
+/* ---------- GitHub'a doğrudan kaydet ---------- */
+var tokenKey="gu_token", repoKey="gu_repo", branchKey="gu_branch";
+$("#ghToken").value=localStorage.getItem(tokenKey)||"";
+$("#ghRepo").value=localStorage.getItem(repoKey)||"gokhanuzen.github.io";
+$("#ghBranch").value=localStorage.getItem(branchKey)||"main";
+
+function ghStatus(msg,kind){
+  var el=$("#ghStatus");
+  el.textContent=msg;
+  el.className="gh-status"+(kind?" "+kind:"");
+}
+function b64utf8(str){
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+$("#ghSaveBtn").addEventListener("click",function(){
+  var token=$("#ghToken").value.trim();
+  var repo=$("#ghRepo").value.trim();
+  var branch=$("#ghBranch").value.trim()||"main";
+  var user, name;
+
+  if(repo.indexOf("/")>-1){ user=repo.split("/")[0]; name=repo.split("/")[1]; }
+  else { user="gokhanuzen"; name=repo; }
+
+  if(!token){ ghStatus("Önce bir token gir.","bad"); return; }
+  if(!name){ ghStatus("Depo adını gir.","bad"); return; }
+
+  localStorage.setItem(tokenKey,token);
+  localStorage.setItem(repoKey,repo);
+  localStorage.setItem(branchKey,branch);
+
+  ghStatus("Kaydediliyor…");
+  var btn=$("#ghSaveBtn"); btn.disabled=true; btn.textContent="Kaydediliyor…";
+
+  var api="https://api.github.com/repos/"+encodeURIComponent(user)+"/"+encodeURIComponent(name);
+
+  fetch(api+"/contents/content.js?ref="+encodeURIComponent(branch),{
+    headers:{ "Authorization":"Bearer "+token, "Accept":"application/vnd.github+json" }
+  }).then(function(r){
+    if(!r.ok) throw new Error("Depo veya token hatalı (HTTP "+r.status+")");
+    return r.json();
+  }).then(function(meta){
+    return fetch(api+"/contents/content.js",{
+      method:"PUT",
+      headers:{
+        "Authorization":"Bearer "+token,
+        "Accept":"application/vnd.github+json",
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        message:"Site içeriği güncellendi (yönetim paneli)",
+        content:b64utf8(serialize()),
+        sha:meta.sha,
+        branch:branch
+      })
+    });
+  }).then(function(r){
+    if(!r.ok) return r.json().then(function(j){ throw new Error(j.message||("HTTP "+r.status)); });
+    return r.json();
+  }).then(function(){
+    dirty=false;
+    ghStatus("✓ Kaydedildi! Site 1-2 dakika içinde güncellenir.","ok");
+    toast("GitHub'a kaydedildi ✓","ok");
+  }).catch(function(err){
+    ghStatus("✗ "+err.message,"bad");
+    toast("Kaydedilemedi","bad");
+  }).finally(function(){
+    btn.disabled=false; btn.textContent="⚡ GitHub'a Doğrudan Kaydet";
+  });
+});
+
+/* ============================================================
+   ÇIKIŞ UYARISI
+   ============================================================ */
+window.addEventListener("beforeunload",function(e){
+  if(!dirty) return;
+  e.preventDefault();
+  e.returnValue="";
+});
+
+/* ============================================================
+   BAŞLAT
+   ============================================================ */
+$("#pe-icon").innerHTML = iconOptions("file");
+renderHighlights();
+renderGroups();
+renderLinksForm();
+renderPagesList();
+setTimeout(buildPreview,180);
+
+})();
+</script>
+</body>
+</html>
