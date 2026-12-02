@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gökhan ÜZEN</title>
+<meta name="description" content="Gökhan ÜZEN — kişisel sayfa. Sosyal medya, blog, YouTube ve mağazalarım tek yerde.">
+<meta property="og:title" content="Gökhan ÜZEN">
+<meta property="og:description" content="Sosyal medya, blog, YouTube ve mağazalarım tek yerde.">
+<meta property="og:type" content="profile">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/109869095?v=4">
+<meta name="theme-color" content="#08080c">
+<link rel="icon" href="https://avatars.githubusercontent.com/u/109869095?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="avatar-wrap">
+    <img id="avatar" class="avatar" alt="" src="" width="120" height="120">
+    <span class="avatar-ring" aria-hidden="true"></span>
+  </div>
+
+  <h1 id="name" class="name">…</h1>
+  <p id="title" class="title" hidden></p>
+  <p id="bio" class="bio" hidden></p>
+
+  <div id="highlights" class="highlights" hidden></div>
+
+  <div class="hero-actions">
+    <button id="shareBtn" class="btn btn-primary" type="button">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+      Paylaş
+    </button>
+    <a id="primaryCta" class="btn btn-ghost" href="#" target="_blank" rel="noopener">İletişime Geç</a>
+  </div>
+</header>
+
+<!-- ================= BAĞLANTILAR ================= -->
+<main id="main">
+  <!-- gruplar app.js tarafından oluşturulur -->
+</main>
+
+<!-- ================= ALT BİLGİ ================= -->
+<footer class="footer">
+  <p id="footerText" class="footer-text"></p>
+  <p id="footerNote" class="footer-note"></p>
+</footer>
+
+<!-- Düzenleme kısayolu: siteye ?edit ekle veya "e" tuşuna bas -->
+<button id="editFab" class="edit-fab" type="button" title="Siteyi düzenle" aria-label="Siteyi düzenle" hidden>
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+</button>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
