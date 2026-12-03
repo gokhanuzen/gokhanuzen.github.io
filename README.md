@@ -60,6 +60,20 @@ https://gokhanuzen.github.io/?edit
 
 Doğrudan panel adresi: `https://gokhanuzen.github.io/admin.html`
 
+### 🔐 Panel Şifresi
+
+Panele girerken şifre sorulur. **Şifre:`Uzen#Panel2026`**
+
+- Şifre yalnızca senin tarayıcında 12 saat geçerli oturum tutar
+- **Çıkış** düğmesine basınca veya tarayıcıyı kapatınca kilit geri gelir
+- 5 kez yanlış şifre yazarsan **60 saniye** kilitlenir
+- Şifre hiçbir dosyaya yazılmadı; sadece karma (hash) var — kaynak kodu görseler bile şifre öğrenilemez
+
+**Şifreyi unutursan / değiştirmek istersen:** GitHub hesabınla deposa girip
+`admin.html` dosyasındaki `LOCK` bloğundaki `hash` değerini yeniden üretmen gerekir
+(PBKDF2 ile). Bu işlemi bilmiyorsan depodaki `admin.html`'i bana tekrar göster,
+yeni hash'i üreteyim.
+
 ### Sekmeler
 
 | Sekme | Ne yaparsın |
