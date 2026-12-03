@@ -252,9 +252,58 @@ input[type=color]:focus{outline:none;border-color:var(--accent)}
   font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
   background:rgba(0,0,0,.4);padding:2px 8px;border-radius:6px;color:var(--dim)
 }
+
+/* ---------- Şifre kilidi ---------- */
+body.locked{overflow:hidden}
+body.locked>.topbar,body.locked>.wrap,body.locked>.icon-picker,body.locked>.toast{display:none!important}
+.lock{
+  position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:24px;
+  background:
+    radial-gradient(45% 55% at 25% 10%,rgba(124,92,255,.28),transparent 70%),
+    radial-gradient(40% 50% at 80% 5%,rgba(34,211,238,.2),transparent 70%),
+    #08080c;
+}
+body.locked .lock{display:grid}
+.lock-card{
+  width:min(380px,100%);background:rgba(255,255,255,.045);border:1px solid var(--border);
+  border-radius:20px;padding:34px 28px;text-align:center;backdrop-filter:blur(14px);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);animation:lockIn .4s cubic-bezier(.22,.61,.36,1)
+}
+@keyframes lockIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.lock-icon{font-size:34px;margin-bottom:6px;filter:drop-shadow(0 0 14px rgba(124,92,255,.6))}
+.lock-card h1{margin:0 0 6px;font-size:20px}
+.lock-sub{margin:0 0 20px;color:var(--soft);font-size:14px}
+#lockPw{
+  width:100%;padding:14px 16px;border-radius:13px;border:1px solid var(--border-hi);
+  background:rgba(0,0,0,.4);color:var(--text);font-family:inherit;font-size:16px;
+  letter-spacing:.06em;outline:none;transition:.2s
+}
+#lockPw:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(124,92,255,.18)}
+#lockPw.bad{border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.lock-err{min-height:20px;margin-top:9px;font-size:13.5px;color:#fca5a5}
+.lock-btn{width:100%;justify-content:center;margin-top:6px;padding:13px}
+.lock-btn[disabled]{opacity:.55;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.lock-meta{margin-top:16px;font-size:12px;color:var(--dim);line-height:1.7}
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- ================= ŞİFRE KİLİDİ ================= -->
+<div class="lock" id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-icon">🔐</div>
+    <h1>Yönetim Paneli</h1>
+    <p class="lock-sub">Devam etmek için panel şifresini gir.</p>
+    <form id="lockForm" autocomplete="off">
+      <input type="password" id="lockPw" placeholder="Panel şifresi"
+             autocomplete="current-password" aria-label="Panel şifresi">
+      <div class="lock-err" id="lockErr" role="alert"></div>
+      <button class="btn btn-primary lock-btn" id="lockBtn" type="submit">Giriş Yap</button>
+    </form>
+    <div class="lock-meta" id="lockMeta"></div>
+  </div>
+</div>
 
 <div class="glow" aria-hidden="true"></div>
 
@@ -263,6 +312,7 @@ input[type=color]:focus{outline:none;border-color:var(--accent)}
   <div class="brand"><span class="dot"></span> Yönetim Paneli</div>
   <div class="spacer"></div>
   <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">👁 Siteyi Görüntüle</a>
+  <button class="btn btn-ghost" id="logoutBtn" type="button" title="Paneli kilitle">🚪 Çıkış</button>
   <button class="btn btn-primary" id="saveBtn" type="button">💾 Kaydet</button>
 </header>
 
@@ -631,6 +681,142 @@ input[type=color]:focus{outline:none;border-color:var(--accent)}
 <script>
 (function(){
 "use strict";
+
+/* ============================================================
+   ŞİFRE KİLİDİ
+   Doğrulanmadan editör hiç başlamaz, hiçbir alan oluşturulmaz.
+   Şifrenin kendisi dosyada yok; sadece PBKDF2 karması var.
+   ============================================================ */
+var LOCK = {
+  salt: "650b3eaf3e7ac280f3133dacccabbf01",
+  hash: "0e5135c5457d1a74c68820739cac36163a2c25e33a0f4e7800979982a1f8e45a",
+  iter: 150000
+};
+var SESSION_KEY = "gk_panel_session";   // sessionStorage: bitiş zamanı
+var FAIL_KEY    = "gk_panel_fails";     // localStorage: üst üste hatalı deneme
+var LOCK_KEY    = "gk_panel_lockuntil"; // localStorage: kilit bitişi
+
+function $(s){ return document.querySelector(s); }
+
+function sessionValid(){
+  try {
+    var exp = parseInt(sessionStorage.getItem(SESSION_KEY) || "0", 10);
+    return exp > Date.now();
+  } catch(e){ return false; }
+}
+
+function hex(buf){
+  var b = new Uint8Array(buf), s = "";
+  for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+  return s;
+}
+
+function derivePw(pw){
+  if(!(window.crypto && crypto.subtle)){
+    return Promise.reject(new Error("nocrypto"));
+  }
+  var enc = new TextEncoder().encode(pw);
+  var salt = new Uint8Array(LOCK.salt.match(/.{2}/g).map(function(h){ return parseInt(h,16); }));
+  return crypto.subtle.importKey("raw", enc, {name:"PBKDF2"}, false, ["deriveBits"])
+    .then(function(k){
+      return crypto.subtle.deriveBits(
+        {name:"PBKDF2", salt:salt, iterations:LOCK.iter, hash:"SHA-256"}, k, 256);
+    })
+    .then(hex);
+}
+
+function lockRemaining(){
+  try { return Math.max(0, parseInt(localStorage.getItem(LOCK_KEY)||"0",10) - Date.now()); }
+  catch(e){ return 0; }
+}
+function noteFail(){
+  var n = parseInt(localStorage.getItem(FAIL_KEY)||"0",10) + 1;
+  if (n >= 5) {                       // 5 hatalı deneme → 60 sn kilit
+    localStorage.setItem(LOCK_KEY, String(Date.now() + 60000));
+    localStorage.setItem(FAIL_KEY, "0");
+  } else {
+    localStorage.setItem(FAIL_KEY, String(n));
+  }
+}
+function clearFails(){
+  try { localStorage.removeItem(FAIL_KEY); localStorage.removeItem(LOCK_KEY); } catch(e){}
+}
+
+function initLock(){
+  var form = $("#lockForm"), pw = $("#lockPw"),
+      err = $("#lockErr"), btn = $("#lockBtn"), meta = $("#lockMeta");
+  var busy = false, timer = null;
+
+  function paintLock(){
+    var rem = lockRemaining();
+    if (rem > 0) {
+      btn.disabled = true;
+      var s = Math.ceil(rem/1000);
+      btn.textContent = "Kilitli (" + s + " sn)";
+      meta.textContent = "Çok fazla yanlış deneme. " + s + " saniye sonra tekrar dene.";
+      if (!timer) timer = setInterval(paintLock, 400);
+    } else {
+      if (timer) { clearInterval(timer); timer = null; }
+      /* Sadece süresi dolmuş bir kilit varsa sayacı sıfırla */
+      var hadLock = false;
+      try { hadLock = !!localStorage.getItem(LOCK_KEY); } catch(e){}
+      if (hadLock) {
+        try { localStorage.removeItem(LOCK_KEY); localStorage.removeItem(FAIL_KEY); } catch(e){}
+      }
+      btn.disabled = busy;
+      btn.textContent = "Giriş Yap";
+      meta.textContent = "Panel yalnızca senin için. Bu sayfayı kimseyle paylaşma.";
+    }
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (busy || lockRemaining() > 0) return;
+    var v = pw.value;
+    if (!v) { err.textContent = "Şifre gerekli."; return; }
+    busy = true; btn.disabled = true; btn.textContent = "Doğrulanıyor…"; err.textContent = "";
+
+    derivePw(v).then(function(h){
+      busy = false;
+      if (h === LOCK.hash) {
+        clearFails();
+        try { sessionStorage.setItem(SESSION_KEY, String(Date.now() + 12*60*60*1000)); } catch(e){}
+        document.body.classList.remove("locked");
+        form.reset();
+        startEditor();          // ← editör ancak şimdi başlar
+      } else {
+        noteFail();
+        pw.value = "";
+        pw.classList.remove("bad"); void pw.offsetWidth; pw.classList.add("bad");
+        err.textContent = "Şifre yanlış.";
+        paintLock(); pw.focus();
+      }
+    }).catch(function(ex){
+      busy = false; btn.disabled = false; btn.textContent = "Giriş Yap";
+      err.textContent = (ex && ex.message === "nocrypto")
+        ? "Tarayıcı güvenli bağlantı (HTTPS) gerektiriyor."
+        : "Doğrulama başarısız oldu, tekrar dene.";
+    });
+  });
+
+  paintLock();
+  pw.focus();
+}
+
+/* Oturum geçerliyse editörü hemen başlat, değilse kilidi göster */
+if (sessionValid()) {
+  document.body.classList.remove("locked");
+  startEditor();
+} else {
+  initLock();
+  return;                    // editör kodu hiç çalışmasın
+}
+
+/* ============================================================
+   AŞAĞIDAKİ KOD YALNIZCA ŞİFRE DOĞRULANDIKTAN SONRA ÇALIŞIR
+   ============================================================ */
+
+function startEditor(){
 
 /* ============================================================
    DURUM
@@ -1317,6 +1503,15 @@ window.addEventListener("beforeunload",function(e){
 });
 
 /* ============================================================
+   ÇIKIŞ — oturumu sil ve paneli kilitle
+   ============================================================ */
+$("#logoutBtn").addEventListener("click",function(){
+  if(dirty && !confirm("Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?")) return;
+  try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
+  location.reload();
+});
+
+/* ============================================================
    BAŞLAT
    ============================================================ */
 $("#pe-icon").innerHTML = iconOptions("file");
@@ -1325,6 +1520,8 @@ renderGroups();
 renderLinksForm();
 renderPagesList();
 setTimeout(buildPreview,180);
+
+} /* startEditor sonu */
 
 })();
 </script>
